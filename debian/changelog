@@ -1,0 +1,5 @@
+jq (1.8.2+ds1-1) blueberry-pie-os; urgency=medium
+
+  * jq 1.8.2
+
+ -- Maxwell <maxwell@blueberrypieos.com>  Thu, 26 Nov 2026 18:53:41 +0000

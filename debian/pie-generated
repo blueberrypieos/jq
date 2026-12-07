@@ -1,0 +1,5 @@
+debian/build/obj/libjq.pc
+debian/build/obj/src/builtin.inc
+debian/build/obj/src/config_opts.inc
+debian/build/obj/src/version.h
+debian/build/obj/vendor/oniguruma/src/config.h

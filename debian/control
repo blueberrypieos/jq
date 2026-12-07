@@ -1,0 +1,33 @@
+Source: jq
+Section: community/utils
+Priority: optional
+Maintainer: Maxwell <maxwell@blueberrypieos.com>
+Build-Depends: pietoolchain-host (>= 0.3.3), pietoolchain-sdk (>= 0.3.1)
+Standards-Version: 4.7.4
+Homepage: https://jqlang.org/
+Vcs-Git: https://github.com/blueberrypieos/jq.git -b blueberry-pie-os/latest
+Vcs-Browser: https://github.com/blueberrypieos/jq
+Rules-Requires-Root: no
+
+Package: jq
+Architecture: darwin-arm64
+Depends: libjq (= ${binary:Version}), libsystem (>= 1356-3)
+Description: lightweight and flexible command-line JSON processor
+ Slice, filter, map and transform structured JSON data with jq's query
+ language, including regular expressions and streaming processing.
+
+Package: libjq
+Section: community/libs
+Architecture: darwin-arm64
+Depends: libsystem (>= 1356-3), libsystem-m (>= 0.8.8-8)
+Description: JSON query library
+ Embeddable jq query engine, including the bundled Oniguruma regular
+ expression engine linked statically into libjq.
+
+Package: libjq-dev
+Section: community/libdevel
+Architecture: darwin-arm64
+Depends: libjq (= ${binary:Version})
+Description: JSON query library: development files
+ Public jq and jv headers, linker symlink and pkg-config metadata for
+ building applications against libjq.

@@ -1,0 +1,72 @@
+Description: Link Oniguruma into libjq only
+ The build links the static Oniguruma into both libjq and the jq program.
+ jq lowers the regex parse depth limit on its own copy, but libjq compiles
+ every regex with its copy, which keeps the default limit. libjq now
+ exports onig_set_parse_depth_limit, and jq links only libjq.
+Author: The Blueberry Pie OS Authors
+Forwarded: not-needed
+Last-Update: 2026-11-27
+---
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -1,3 +1,4 @@
++# Modified 2026-11-27: link Oniguruma into libjq only, and export onig_set_parse_depth_limit from libjq (MIT licence).
+ 
+ ### C source files to be built and distributed.
+ 
+@@ -198,7 +199,7 @@
+ 
+ if BUILD_ONIGURUMA
+ libjq_la_LIBADD += vendor/oniguruma/src/.libs/libonig.la
+-jq_LDADD += vendor/oniguruma/src/.libs/libonig.la
++libjq_la_LDFLAGS += -Wl,-exported_symbol,_onig_set_parse_depth_limit
+ SUBDIRS = vendor/oniguruma
+ endif
+ 
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -12,6 +12,8 @@
+ # even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ # PARTICULAR PURPOSE.
+ 
++# Modified 2026-11-27: link Oniguruma into libjq only, and export onig_set_parse_depth_limit from libjq (MIT licence).
++
+ @SET_MAKE@
+ 
+ ### C source files to be built and distributed.
+@@ -114,7 +116,7 @@
+ 
+ ### Build oniguruma
+ @BUILD_ONIGURUMA_TRUE@am__append_10 = vendor/oniguruma/src/.libs/libonig.la
+-@BUILD_ONIGURUMA_TRUE@am__append_11 = vendor/oniguruma/src/.libs/libonig.la
++@BUILD_ONIGURUMA_TRUE@am__append_11 = -Wl,-exported_symbol,_onig_set_parse_depth_limit
+ @WITH_ONIGURUMA_TRUE@am__append_12 = tests/onigtest tests/manonigtest
+ subdir = .
+ ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
+@@ -205,7 +207,7 @@
+ 	$(libjq_la_LDFLAGS) $(LDFLAGS) -o $@
+ am_jq_OBJECTS = src/main.$(OBJEXT)
+ jq_OBJECTS = $(am_jq_OBJECTS)
+-jq_DEPENDENCIES = libjq.la $(am__append_11)
++jq_DEPENDENCIES = libjq.la
+ jq_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+ 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
+ 	$(jq_LDFLAGS) $(LDFLAGS) -o $@
+@@ -751,7 +753,7 @@
+ libjq_la_SOURCES = ${LIBJQ_SRC}
+ libjq_la_LIBADD = -lm $(am__append_2) $(am__append_10)
+ libjq_la_LDFLAGS = $(onig_LDFLAGS) -export-symbols-regex '^j[qv]_' \
+-	-version-info 1:4:0 $(am__append_3)
++	-version-info 1:4:0 $(am__append_3) $(am__append_11)
+ include_HEADERS = src/jv.h src/jq.h
+ AM_CPPFLAGS = -I$(srcdir)/src -I$(srcdir)/vendor
+ @ENABLE_ERROR_INJECTION_TRUE@libinject_errors_la_SOURCES = src/inject_errors.c
+@@ -761,7 +763,7 @@
+ CLEANFILES = src/version.h .remake-version-h src/builtin.inc \
+ 	src/config_opts.inc jq.1
+ jq_SOURCES = src/main.c
+-jq_LDADD = libjq.la -lm $(am__append_11)
++jq_LDADD = libjq.la -lm
+ @ENABLE_ALL_STATIC_TRUE@jq_LDFLAGS = -all-static
+ 
+ ### Tests (make check)

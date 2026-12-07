@@ -1,0 +1,4 @@
+usr/include/jq.h
+usr/include/jv.h
+usr/lib/libjq.dylib
+usr/lib/pkgconfig/libjq.pc
